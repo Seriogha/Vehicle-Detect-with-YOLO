@@ -98,7 +98,7 @@ panelleri yer alır.
    python -m src.training.train
    ```
 
-## Teknoloji yığını
+## Kullanılan Teknolojiler
 
 Python · [Ultralytics YOLOv8](https://docs.ultralytics.com/) (tespit +
 ByteTrack takip) · PyTorch · OpenCV · PySide6 · [PySide6-Fluent-Widgets](https://qfluentwidgets.com/)
