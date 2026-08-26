@@ -1,0 +1,33 @@
+sources:
+  - "datasets/batch_001_initial"
+  - "datasets/batch_002_cimento"
+
+# Birleştirilmiş (merged) çıktının yazılacağı klasör. Script her çalıştığında
+# bu klasörü tamamen silip sıfırdan yeniden oluşturuyor (eski split'ten kalıntı kalmasın diye).
+output_dir: "datasets/merged"
+
+# Doğrulama (validation) setine ayrılacak oran. 0.2 = video başına ~%20 kare val'e gider.
+val_ratio: 0.2
+
+# Train/val ayrımının ve blok karıştırmasının tekrarlanabilir (deterministic) olması için sabit tohum.
+random_seed: 42
+
+# Video içindeki ardışık kareler birbirine çok benzediği için (near-duplicate),
+# tek tek kare bazında rastgele bölmek yerine bu kadar kareyi bir "blok" olarak
+# birlikte train ya da val'e atıyoruz. Böylece aynı anın komşu kareleri train'e ve
+# val'e ayrı ayrı düşüp val skorunu yapay şekilde şişirmiyor (veri sızıntısı önleniyor).
+block_size: 25
+
+names:
+  0: "beton_mikseri"      # beton mikser kamyonu
+  1: "bus"                # otobüs
+  2: "car"                # otomobil
+  3: "hafriyat_kamyonu"   # hafriyat/damperli kamyon
+  4: "kamyonet"           # pikap / hafif ticari
+  5: "minibus"            # minibüs
+  6: "motorcycle"         # motosiklet
+  7: "tir"                # tır / çekici
+
+
+
+  

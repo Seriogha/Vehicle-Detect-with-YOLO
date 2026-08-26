@@ -1,0 +1,19 @@
+# Çekirdek çalışma zamanı bağımlılıkları (venv'den üretildi).
+# Kurulum: pip install -r requirements.txt
+# NOT: torch/torchvision CUDA 12.1 derlemesiyle kuruldu (+cu121). Farklı bir
+# CUDA sürümün ya da GPU'n yoksa https://pytorch.org/get-started/locally/
+# adresinden kendi sistemine uygun komutu kullanman gerekebilir.
+
+numpy==2.4.4
+opencv-python==5.0.0.93
+PyYAML==6.0.3
+torch==2.5.1+cu121
+torchvision==0.20.1+cu121
+ultralytics==8.4.112
+PySide6==6.11.1
+PySide6-Fluent-Widgets==1.11.3
+
+# Sadece veri etiketleme (auto_label.py -> convert_to_ls.py -> Label Studio
+# -> ls_json_to_yolo.py) adımında kullanılır, masaüstü uygulamasını çalıştırmak
+# için GEREKLİ DEĞİL:
+label-studio==1.23.0

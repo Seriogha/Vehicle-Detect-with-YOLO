@@ -1,0 +1,23 @@
+# --- Python ---
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# --- Editor / araç klasörleri ---
+.vscode/
+.claude/
+
+# --- Ham video ve etiketli veri setleri (büyük + kişi/plaka içerebilir) ---
+data/raw_videos/
+datasets/
+
+# --- Model ağırlıkları (büyük binary dosyalar, GitHub'a uygun değil) ---
+models/pretrained/*.pt
+models/checkpoints/*.pt
+
+# --- Eğitim çıktıları (grafikler, ağırlıklar, loglar) ---
+runs/
+
+# --- Uygulama çıktıları (işlenmiş video/görüntü, sayım/arama sonuçları) ---
+outputs/

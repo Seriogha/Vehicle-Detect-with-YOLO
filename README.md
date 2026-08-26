@@ -1,0 +1,110 @@
+# Kavşak Araç Tespiti ve Sayımı
+
+Trafik/kavşak kamerası görüntülerinden (kayıtlı video) araçları tespit eden,
+sınıflandıran, isteğe bağlı bir çizgiyi geçen araçları sayan ve belirli bir
+zaman aralığında geçen belirli bir araç türünü arayıp bulan, YOLOv8 tabanlı
+özel eğitilmiş bir masaüstü uygulaması.
+
+## Öne çıkan özellikler
+
+- **8 sınıflı özel araç dedektörü**: `car`, `bus`, `minibus`, `kamyonet`,
+  `tir`, `hafriyat_kamyonu`, `beton_mikseri`, `motorcycle` — genel amaçlı
+  COCO modelleri bu ayrımı yapamadığı için sıfırdan (transfer learning ile)
+  eğitildi.
+- **Çizgi sayacı**: video üzerine fareyle bir çizgi çizip, o çizgiyi geçen
+  araçları sınıf bazında canlı sayar.
+- **Zaman aralığında akıllı arama**: "1:20 - 8:00 arasında geçen tırları
+  göster" gibi bir sorgu ile videoyu tarar, bulunan araçları küçük
+  fotoğraf + zaman damgasıyla listeler, tıklayınca video o ana atlar.
+- **Modern masaüstü arayüzü**: PySide6 + QFluentWidgets (Fluent Design),
+  koyu tema, canlı izleme veya arka planda hızlı işleme modu.
+- **Yarı otomatik etiketleme hattı**: yeni bir video eklendiğinde, mevcut
+  modelle ön-tahmin üretip Label Studio'ya aktaran ve düzeltilmiş sonucu
+  tekrar YOLO formatına çeviren uçtan uca bir script zinciri.
+
+## Proje yapısı
+
+```
+configs/      Sınıf listesi ve veri seti birleştirme ayarları (classes.yaml)
+data/         Ham video dosyaları
+datasets/     Etiketli veri (batch'ler) + birleştirilmiş train/val seti
+models/       Ön-eğitimli ağırlıklar (pretrained/) ve kendi eğittiğin
+              checkpoint'ler (checkpoints/)
+runs/         Ultralytics eğitim çıktıları (grafikler, ağırlıklar, loglar)
+outputs/      Uygulamanın ürettiği videolar/anlık görüntüler/sayım ve arama
+              sonuçları
+src/
+  pipeline/   Veri seti hazırlama ve etiketleme scriptleri
+  training/   Model eğitim scripti
+  inference/  Tespit, takip, sayaç ve arama çekirdek mantığı
+  app/desktop/ PySide6 masaüstü uygulaması
+```
+
+Her dosyanın ne yaptığının ayrıntılı anlatımı için **[RAPOR.md](RAPOR.md)**
+dosyasına bakabilirsin.
+
+## Kurulum
+
+```bash
+python -m venv venv
+venv\Scripts\activate        # Windows
+pip install -r requirements.txt
+```
+
+> `torch`/`torchvision`, CUDA 12.1 destekli sürümle kuruldu. Farklı bir GPU/
+> CUDA sürümün varsa (ya da GPU'n yoksa) [pytorch.org/get-started](https://pytorch.org/get-started/locally/)
+> adresinden kendi sistemine uygun kurulum komutunu kullan.
+
+## Kullanım
+
+### Masaüstü uygulamasını çalıştır
+
+```bash
+python -m src.app.desktop.main
+```
+
+Açılışta `data/raw_videos/` klasöründeki ilk video otomatik seçilir. Sol
+tarafta video, sağ tarafta sınıf filtreleri / sayım / arama / sonuç
+panelleri yer alır.
+
+### Yeni bir video için etiketleme + eğitim döngüsü
+
+1. **Ön-etiketleme** (mevcut modelle otomatik tahmin üret):
+   ```bash
+   python -m src.pipeline.auto_label
+   ```
+2. **Label Studio'ya aktar**:
+   ```bash
+   python -m src.pipeline.convert_to_ls
+   python -m src.pipeline.kavsak_server   # görüntüleri Label Studio'ya servis eder
+   ```
+   Ardından Label Studio arayüzünde kutuları kontrol/düzelt, sonucu export et.
+3. **Düzeltilmiş etiketi YOLO formatına çevir**:
+   ```bash
+   python -m src.pipeline.ls_json_to_yolo
+   ```
+4. **`configs/classes.yaml`** içindeki `sources` listesine yeni batch
+   klasörünü ekle.
+5. **Veri setini birleştir**:
+   ```bash
+   python -m src.pipeline.dataset_builder
+   ```
+6. **Modeli eğit**:
+   ```bash
+   python -m src.training.train
+   ```
+
+## Teknoloji yığını
+
+Python · [Ultralytics YOLOv8](https://docs.ultralytics.com/) (tespit +
+ByteTrack takip) · PyTorch · OpenCV · PySide6 · [PySide6-Fluent-Widgets](https://qfluentwidgets.com/)
+· [Label Studio](https://labelstud.io/) (etiketleme)
+
+## Bilinen sınırlamalar
+
+- `src/training/evaluate.py` henüz boş — sayısal model değerlendirmesi
+  (mAP/precision/recall) şu an yapılmıyor, model kalitesi görsel olarak
+  test ediliyor.
+- Araç takibi (ByteTrack) bir araç kısa süreliğine kadraj dışına çıkarsa/
+  örtülürse yeni bir kimlik atayabilir; zaman aralığı aramasında bu durum
+  kısmen telafi ediliyor (bkz. RAPOR.md), canlı sayaçta henüz değil.
