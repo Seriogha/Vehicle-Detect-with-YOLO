@@ -16,6 +16,13 @@ zaman aralığında geçen belirli bir araç türünü arayıp bulan, YOLOv8 tab
 - **Zaman aralığında akıllı arama**: "1:20 - 8:00 arasında geçen tırları
   göster" gibi bir sorgu ile videoyu tarar, bulunan araçları küçük
   fotoğraf + zaman damgasıyla listeler, tıklayınca video o ana atlar.
+- **Veri sızıntısı önleyen bölme**: eğitim/doğrulama seti rastgele kare
+  bazında değil, video başına ardışık bloklar halinde ayrılır; böylece
+  aynı anın birbirine çok benzeyen komşu kareleri farklı setlere düşüp
+  doğrulama skorunu yapay şekilde şişirmez.
+- **Kararlı kutu takibi**: bir aracın konumu hiç yumuşatılmadan (gecikme
+  olmadan) gösterilirken, kutu boyutu ani tek karelik sıçramalara karşı
+  ayrı bir mantıkla yumuşatılır — hem tepkisel hem titremesiz bir görüntü.
 - **Modern masaüstü arayüzü**: PySide6 + QFluentWidgets (Fluent Design),
   koyu tema, canlı izleme veya arka planda hızlı işleme modu.
 - **Yarı otomatik etiketleme hattı**: yeni bir video eklendiğinde, mevcut
@@ -39,9 +46,6 @@ src/
   inference/  Tespit, takip, sayaç ve arama çekirdek mantığı
   app/desktop/ PySide6 masaüstü uygulaması
 ```
-
-Her dosyanın ne yaptığının ayrıntılı anlatımı için **[RAPOR.md](RAPOR.md)**
-dosyasına bakabilirsin.
 
 ## Kurulum
 
@@ -102,9 +106,8 @@ ByteTrack takip) · PyTorch · OpenCV · PySide6 · [PySide6-Fluent-Widgets](htt
 
 ## Bilinen sınırlamalar
 
-- `src/training/evaluate.py` henüz boş — sayısal model değerlendirmesi
-  (mAP/precision/recall) şu an yapılmıyor, model kalitesi görsel olarak
-  test ediliyor.
+- Sayısal model değerlendirmesi (mAP/precision/recall) şu an yapılmıyor,
+  model kalitesi görsel olarak test ediliyor.
 - Araç takibi (ByteTrack) bir araç kısa süreliğine kadraj dışına çıkarsa/
   örtülürse yeni bir kimlik atayabilir; zaman aralığı aramasında bu durum
-  kısmen telafi ediliyor (bkz. RAPOR.md), canlı sayaçta henüz değil.
+  kısmen telafi ediliyor, canlı sayaçta henüz değil.
