@@ -5,6 +5,12 @@ sınıflandıran, isteğe bağlı bir çizgiyi geçen araçları sayan ve belirl
 zaman aralığında geçen belirli bir araç türünü arayıp bulan, YOLOv8 tabanlı
 özel eğitilmiş bir masaüstü uygulaması.
 
+![Canlı tespit ve çizgi sayacı](docs/screenshots/canli_tespit_ve_sayim.jpg)
+*Canlı tespit: çizilen turuncu çizgiyi geçen araçlar sağdaki panelde sınıf bazında sayılır.*
+
+![Zaman aralığında arama](docs/screenshots/zaman_araliginda_arama.jpg)
+*Zaman aralığında arama: 5:30 – 7:30 arasında geçen beton mikserleri bulunup küçük resim ve zaman damgasıyla listelenir; bir sonuca tıklanınca o kare gösterilir.*
+
 ## Öne çıkan özellikler
 
 - **8 sınıflı özel araç dedektörü**: `car`, `bus`, `minibus`, `kamyonet`,
