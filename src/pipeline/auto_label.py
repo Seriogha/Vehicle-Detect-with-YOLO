@@ -3,7 +3,7 @@
 # Akış: auto_label.py (bu dosya, mevcut model ile ön-tahmin üretir)
 #       -> convert_to_ls.py (bu tahminleri Label Studio JSON'una çevirir)
 #       -> Label Studio'da insan tüm kutuları kontrol/düzeltir, JSON indirilir
-#       -> json_to_yolo.py (düzeltilmiş JSON'u nihai YOLO .txt etiketlerine çevirir)
+#       -> ls_json_to_yolo.py (düzeltilmiş JSON'u nihai YOLO .txt etiketlerine çevirir)
 # =====================================================================
 import os
 from pathlib import Path

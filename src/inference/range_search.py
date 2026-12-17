@@ -27,7 +27,7 @@ from PySide6.QtCore import QObject, Signal
 # karelik gürültü/yanlış-pozitif takipler sonuç olarak sayılmasın diye.
 MIN_TRACK_FRAMES = 3
 
-# GÜNCELLEME (kopya-takip birleştirme): ByteTrack, bir araç kısa süreliğine
+# Kopya-takip birleştirme: ByteTrack, bir araç kısa süreliğine
 # kadraj dışına çıkınca/örtülünce/güven eşiğinin altına düşünce genellikle
 # YENİ bir track_id atıyor -- aynı fiziksel araç sonuç listesinde iki ayrı
 # kayıt olarak çıkabiliyor (bu gerçek bir takipçi sınırlaması, tracker
@@ -155,8 +155,8 @@ class RangeSearchWorker(QObject):
 
     def _stitch_candidates(self, candidates, fps):
         """Zamanda ardışık adayları, aynı araç olma ihtimali yüksekse tek
-        ham kayıt listesinde birleştirir (bkz. dosya başındaki GÜNCELLEME
-        notu). Girdi/çıktı: her biri bir takibin ham `recs` listesi olan
+        ham kayıt listesinde birleştirir (bkz. dosya başındaki "Kopya-takip
+        birleştirme" notu). Girdi/çıktı: her biri bir takibin ham `recs` listesi olan
         bir liste, first_frame'e göre sıralı."""
         candidates = sorted(candidates, key=lambda recs: recs[0]["frame_idx"])
         merged = []

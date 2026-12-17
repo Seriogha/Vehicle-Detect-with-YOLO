@@ -35,7 +35,7 @@ zaman aralığında geçen belirli bir araç türünü arayıp bulan, YOLOv8 tab
 configs/      Sınıf listesi ve veri seti birleştirme ayarları (classes.yaml)
 data/         Ham video dosyaları
 datasets/     Etiketli veri (batch'ler) + birleştirilmiş train/val seti
-models/       Ön-eğitimli ağırlıklar (pretrained/) ve kendi eğittiğin
+models/       Ön-eğitimli ağırlıklar (pretrained/) ve eğitilen
               checkpoint'ler (checkpoints/)
 runs/         Ultralytics eğitim çıktıları (grafikler, ağırlıklar, loglar)
 outputs/      Uygulamanın ürettiği videolar/anlık görüntüler/sayım ve arama
@@ -47,6 +47,11 @@ src/
   app/desktop/ PySide6 masaüstü uygulaması
 ```
 
+> `data/`, `datasets/`, `models/`, `runs/` ve `outputs/` klasörleri boyutları
+> ve gizlilik nedeniyle (videolarda plaka/kişi görüntüleri bulunabilir) repoya
+> dahil edilmemiştir. Eğitilmiş model ağırlıkları
+> [Releases](https://github.com/Seriogha/Vehicle-Detect-with-YOLO/releases/tag/v1.0-models) sayfasından indirilebilir.
+
 ## Kurulum
 
 ```bash
@@ -55,9 +60,33 @@ venv\Scripts\activate        # Windows
 pip install -r requirements.txt
 ```
 
-> `torch`/`torchvision`, CUDA 12.1 destekli sürümle kuruldu. Farklı bir GPU/
-> CUDA sürümün varsa (ya da GPU'n yoksa) [pytorch.org/get-started](https://pytorch.org/get-started/locally/)
-> adresinden kendi sistemine uygun kurulum komutunu kullan.
+> `torch`/`torchvision`, CUDA 12.1 destekli sürümle kuruldu. Farklı bir
+> CUDA sürümü kullanılıyorsa (ya da GPU yoksa) [pytorch.org/get-started](https://pytorch.org/get-started/locally/)
+> adresinden sisteme uygun kurulum komutu kullanılmalıdır.
+
+### Eğitilmiş modeli indir
+
+[v1.0-models](https://github.com/Seriogha/Vehicle-Detect-with-YOLO/releases/tag/v1.0-models) sürümünden
+`vehicle_yolov8m_batch01_02_merged_v1_best.pt` dosyasını indirip şu konuma
+`best.pt` adıyla kaydet:
+
+```
+runs/batch01_02_merged_v1/weights/best.pt
+```
+
+Uygulama, `runs/` altındaki en güncel `best.pt` dosyasını otomatik olarak
+yükler.
+
+### Model performansı
+
+YOLOv8m tabanlı, 8 sınıflı model; doğrulama seti sonuçları (en iyi epoch):
+
+| Precision | Recall | mAP50 | mAP50-95 |
+|---|---|---|---|
+| 0.674 | 0.717 | 0.746 | 0.595 |
+
+Eğitim eğrileri ve confusion matrix, release'teki
+`training_metrics_batch01_02_merged_v1.zip` dosyasında yer alır.
 
 ## Kullanım
 
@@ -67,7 +96,8 @@ pip install -r requirements.txt
 python -m src.app.desktop.main
 ```
 
-Açılışta `data/raw_videos/` klasöründeki ilk video otomatik seçilir. Sol
+Açılışta `data/raw_videos/` klasöründeki ilk video otomatik seçilir (bu
+klasör oluşturulup içine `.mp4` video eklenmelidir). Sol
 tarafta video, sağ tarafta sınıf filtreleri / sayım / arama / sonuç
 panelleri yer alır.
 
@@ -106,8 +136,10 @@ ByteTrack takip) · PyTorch · OpenCV · PySide6 · [PySide6-Fluent-Widgets](htt
 
 ## Bilinen sınırlamalar
 
-- Sayısal model değerlendirmesi (mAP/precision/recall) şu an yapılmıyor,
-  model kalitesi görsel olarak test ediliyor.
+- Veri seti sınırlı sayıda kamera görüntüsünden oluştuğu için model,
+  farklı kamera açılarında ve ışık koşullarında daha düşük başarı
+  gösterebilir. `tir` ve `hafriyat_kamyonu` gibi birbirine benzeyen
+  sınıflar zaman zaman karışabilir.
 - Araç takibi (ByteTrack) bir araç kısa süreliğine kadraj dışına çıkarsa/
   örtülürse yeni bir kimlik atayabilir; zaman aralığı aramasında bu durum
   kısmen telafi ediliyor, canlı sayaçta henüz değil.

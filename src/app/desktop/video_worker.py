@@ -4,14 +4,10 @@
 # Amaç: Video işlemeyi (YOLO tahmini + takip + sayım) ARKA PLAN thread'inde
 # çalıştırmak için.
 #
-# GÜNCELLEME (gerçek hız): Eskiden "Hızlı işle" modu bile 10 karede 1'ini
-# ekrana basıyordu, ve "Videoyu kaydet" açıkken HER karede çizim yapmaya
-# devam ediyordu -- bu da eski CLI scriptindeki (dev_preview.py,
-# SHOW_LIVE=False) "hiçbir şey göstermeden sadece yaz" hızına hiç
-# yaklaşamıyordu. Artık ayrım net:
+# Performans için her kare için iki ayrı karar verilir:
 #   - needs_display: bu kare EKRANA basılacak mı? (sadece "Canlı izle"
-#     modunda True -- "Hızlı işle" modunda HİÇBİR ZAMAN ekrana basılmaz,
-#     tıpkı eski SHOW_LIVE=False gibi.)
+#     modunda True -- "Hızlı işle" modunda HİÇBİR kare ekrana basılmaz,
+#     dev_preview.py'deki SHOW_LIVE=False davranışıyla aynı.)
 #   - needs_draw: bu karenin üzerine kutu/etiket ÇİZİLECEK mi? (ekranda
 #     gösterilecekse YA DA dosyaya kaydedilecekse gerekli; ikisi de
 #     gerekmiyorsa -- örn. hızlı modda sadece sayım yapılıyorsa -- çizim

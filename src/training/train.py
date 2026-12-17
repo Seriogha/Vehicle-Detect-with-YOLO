@@ -5,7 +5,7 @@ from ultralytics import YOLO
 
 def run_training(
     data_yaml="datasets/merged/data.yaml",     # dataset_builder.py'nin ürettiği YOLO config'i
-    model_name="models/pretrained/yolov8m.pt",  # Önceki projede kullandığın Medium model
+    model_name="models/pretrained/yolov8m.pt",  # COCO ön-eğitimli YOLOv8 Medium ağırlıkları
     epochs=80,          # üst sınır; 'patience' erken bitirebilir (aşağıya bak)
     imgsz=640,           # eğitim/çıkarım kare boyutu (piksel)
     batch=16,             # aynı anda işlenen görüntü sayısı (GPU belleğine göre ayarla)

@@ -4,16 +4,15 @@
 # Amaç: Video karesini gösteren ve üzerine fareyle sayım çizgisi çizilmesini
 # sağlayan özel widget.
 #
-# GÜNCELLEME:
-#  - Henüz video/kare yokken boş, sıkıcı siyah ekran yerine ortalanmış bir
-#    "Video seçilmedi" yazısı gösteriliyor.
-#  - Kare ölçeklemesi Qt.SmoothTransformation'da kaldı -- bir ara performans
-#    için Qt.FastTransformation'a çevrilmişti ama bu, kaliteyi gözle görülür
-#    şekilde düşürdü, performansa da anlamlı bir katkısı olmadı (asıl
-#    kasma sebebi başka yerdeydi -- bkz. video_worker.py). Geri alındı.
-#  - Sol üst köşede küçük bir "durum rozeti" eklendi (set_status_badge /
-#    hide_status_badge) -- çizgi çizilip çizilmediğini uzaktaki bir metne
-#    bakmadan, videonun üzerinde anında görebilesin diye.
+# Özellikler:
+#  - Henüz video/kare yokken boş siyah ekran yerine ortalanmış bir
+#    "Video seçilmedi" yazısı gösterilir.
+#  - Kare ölçeklemesinde görüntü kalitesi için Qt.SmoothTransformation
+#    kullanılır (Qt.FastTransformation kaliteyi belirgin şekilde düşürüp
+#    performansa anlamlı bir katkı sağlamıyor).
+#  - Sol üst köşedeki küçük "durum rozeti" (set_status_badge /
+#    hide_status_badge), çizginin çizilip çizilmediğini doğrudan video
+#    üzerinde gösterir.
 # =====================================================================
 
 from PySide6.QtWidgets import QWidget, QLabel
@@ -125,8 +124,8 @@ class VideoCanvas(QWidget):
         canvas yeniden boyutlanınca (pencere resize, sidebar açılıp
         kapanması vb.) video her paintEvent'te yeniden ölçekleniyor; oran
         olarak saklanan bir nokta bu ölçeklemeyle birlikte otomatik
-        "kayar", videoya yapışık kalır. Ham widget pikseli saklansaydı
-        (eski davranış), canvas boyutu değiştiğinde video kayar ama
+        "kayar", videoya yapışık kalır. Ham widget pikseli saklansaydı,
+        canvas boyutu değiştiğinde video kayar ama
         çizgi eski konumunda sabit kalır -- ikisi birbirinden ayrışırdı."""
         scale, offset_x, offset_y = self._current_scale_and_offset()
         fx = (point.x() - offset_x) / scale / self._frame_w

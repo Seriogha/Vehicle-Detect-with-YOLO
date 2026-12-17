@@ -19,7 +19,7 @@ class CORSRequestHandler(SimpleHTTPRequestHandler):
         super().end_headers()
 
 os.chdir('datasets/batch_002_cimento/images')
-print("CORS destekli sunucu 8081 portunda çalışıyor. Label Studio artık resimleri görebilir!")
+print("CORS destekli sunucu 8081 portunda çalışıyor. Label Studio resimlere bu adresten erişebilir.")
 
 # Sonsuz döngüde istekleri dinler; durdurmak için terminalde Ctrl+C gerekir.
 HTTPServer(('localhost', 8081), CORSRequestHandler).serve_forever()

@@ -3,22 +3,12 @@
 # ---------------------------------------------------------------------
 # Amaç: Masaüstü uygulamasının ana penceresi.
 #
-# GÜNCELLEME (tek görünüme dönüş): İlk QFluentWidgets turunda pencere
-# FluentWindow'un 3 sayfalı ikon-nav-rail yapısına (Video/Ayarlar/
-# Sonuçlar) geçirilmişti. Kullanıcı testinde iki sorun çıktı: (1) nav-rail
-# fare üzerine gelince genişleyip daralıyor, bu da video canvas'ının
-# boyutunu sürekli değiştiriyordu; (2) farklı bir sayfaya geçince video
-# tamamen gizleniyordu -- kullanıcı video izlerken aynı anda ayar
-# değiştiremiyordu. Bu yüzden FluentWindow/NavigationInterface tamamen
-# kaldırıldı, orijinal tek-görünüm yerleşimine (sol: her zaman görünen
-# video + sağ: her zaman görünen, kaydırılabilir sidebar) dönüldü.
-# QFluentWidgets'ın kendisi (CardWidget, SwitchButton, FluentIcon,
-# InfoBar, ProgressBar) KALDI -- sadece sayfa navigasyonu kabuğu gitti,
-# bileşen kütüphanesi bundan bağımsız.
-#
-# DEĞİŞMEYEN: VideoWorker, VehicleDetector, LineCounter, video_utils --
-# hiçbiri bu güncellemede değişmedi, performans karakteristiği birebir
-# korunuyor.
+# Yerleşim: solda her zaman görünen video alanı, sağda kaydırılabilir bir
+# kontrol paneli (sınıf filtreleri, sayım, zaman aralığı araması, sonuçlar).
+# Sayfa tabanlı bir navigasyon yerine tek görünüm tercih edildi; böylece
+# video izlenirken ayarlar aynı anda değiştirilebilir ve video alanının
+# boyutu sabit kalır. Arayüz bileşenleri QFluentWidgets kütüphanesinden
+# (CardWidget, SwitchButton, FluentIcon, InfoBar, ProgressBar) gelir.
 # =====================================================================
 
 import sys
@@ -604,8 +594,8 @@ class MainWindow(QMainWindow):
 
     def _notify(self, kind, title, content):
         """Geçici (birkaç saniyelik) bildirim -- video seçilmedi, çizgi
-        çizilmedi gibi kullanıcı hatalarını artık sürekli bir status
-        label yerine InfoBar toast'ı olarak gösteriyoruz."""
+        çizilmedi gibi kullanıcı hatalarını sabit bir durum etiketi
+        yerine InfoBar bildirimi olarak gösterir."""
         factory = InfoBar.warning if kind == "warning" else InfoBar.error
         factory(
             title=title, content=content, orient=Qt.Horizontal, isClosable=True,
@@ -985,15 +975,11 @@ class MainWindow(QMainWindow):
             self.search_result_rows.append(row)
 
     def _make_result_row(self, event, idx, fps):
-        # NOT (yatay kaydırma bugu): sidebar sabit 340px genişlikte
-        # (bkz. _build_sidebar). Önceki sürümde küçük resim (72px) + metin
-        # + ayrı bir "Göster" butonu yan yana bu genişliği aşıyor, sidebar'a
-        # istenmeyen bir yatay kaydırma çubuğu ekliyordu. Düzeltme: "Göster"
-        # butonu tamamen kaldırıldı (satırın TAMAMI zaten tıklanabilir --
-        # bkz. _ClickableRow/_ClickableImageLabel), küçük resim küçültüldü,
-        # metin etiketleri setWordWrap(True) ile -- uzun sınıf adı +
-        # zaman aralığı yan yana sığmazsa yatay taşmak yerine ikinci
-        # satıra kayıyor.
+        # NOT: sidebar sabit 340px genişlikte (bkz. _build_sidebar). Satırın
+        # bu genişliğe sığması ve yatay kaydırma çubuğu oluşmaması için ayrı
+        # bir "Göster" butonu yoktur (satırın TAMAMI tıklanabilir -- bkz.
+        # _ClickableRow/_ClickableImageLabel), küçük resim küçük tutulur ve
+        # metin etiketleri setWordWrap(True) ile gerekirse ikinci satıra kayar.
         row = _ClickableRow()
         row.setAttribute(Qt.WA_StyledBackground, True)
         row.setStyleSheet("border-radius: 8px;")

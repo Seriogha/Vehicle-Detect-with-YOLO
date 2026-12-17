@@ -4,7 +4,7 @@ from src.inference.detector import VehicleDetector
 
 # =====================================================================
 # AYARLAR
-# SHOW_LIVE = True  -> Ekranda canlı izle (q ile erken çıkabilirsin)
+# SHOW_LIVE = True  -> Ekranda canlı izle (q ile erken çıkılabilir)
 # SHOW_LIVE = False -> Pencere açma, tüm videoyu arka planda kaydet
 # =====================================================================
 SHOW_LIVE = True
@@ -31,7 +31,7 @@ def center_window(window_name, window_width, window_height):
 
 
 def main():
-    # 1. Video Yolu — test etmek istediğin videoyu değiştirmek için burayı güncelle
+    # 1. Test edilecek videonun yolu
     video_path = Path("data/raw_videos/highway1.mp4")
 
     if not video_path.exists():

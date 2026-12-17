@@ -4,9 +4,8 @@ __pycache__/
 *.pyc
 *.pyo
 
-# --- Editor / araç klasörleri ---
+# --- Editor klasörleri ---
 .vscode/
-.claude/
 
 # --- Ham video ve etiketli veri setleri (büyük + kişi/plaka içerebilir) ---
 data/raw_videos/

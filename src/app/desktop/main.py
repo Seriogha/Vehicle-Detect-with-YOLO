@@ -5,9 +5,8 @@
 # QFluentWidgets'ın koyu temasını + vurgu rengini uygular, ana pencereyi
 # açar.
 #
-# GÜNCELLEME: Elle yazılmış styles.qss + app.setStyle("Fusion") kaldırıldı.
-# QFluentWidgets kendi tema/render motorunu (Fluent Design) kullanıyor --
-# tüm widget'lar zaten native Qt çiziminde, sadece stil kaynağı değişti.
+# Görünüm tamamen QFluentWidgets'ın tema/render motoruyla (Fluent Design)
+# sağlanır; ayrı bir .qss stil dosyası kullanılmaz.
 #
 # Çalıştırma (proje kökünden, venv aktifken):
 #   python -m src.app.desktop.main

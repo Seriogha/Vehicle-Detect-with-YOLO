@@ -4,21 +4,18 @@
 # Amaç: Kullanıcının arayüzde çizdiği çizgiyi geçen araçları sınıf bazında
 # sayar. detector.py'nin ürettiği HAM tracking verisini kullanır.
 #
-# GÜNCELLEME (4 sayma hatası düzeltildi):
-#  1. Çizgi artık gerçek bir SEGMENT olarak sınırlanıyor -- eskiden
-#     matematiksel olarak sonsuz bir doğru gibi davranıyordu, segmentin
-#     dışındaki hayali kesişimler de sayılıyordu.
-#  2. Sınıf ataması artık geçiş anına kadar GÖRÜLEN TÜM karelerin
-#     çoğunluğuna göre belirleniyor (self._cls_votes) -- eskiden ekran
-#     gösterimi için kullanılan 15 karelik kayan pencere kullanılıyordu,
-#     bu da geçiş anında henüz kararsızken yanlış sınıfa kilitlenebiliyordu.
-#  3. update() artık detector'ın HAM (burn-in filtresinden geçmemiş)
-#     tespitleriyle de çağrılabiliyor -- hızlı geçen araçlar artık
-#     kaçırılmıyor (bkz. detector.py: detect_with_data artık hem
-#     "stable" hem ham tespitleri birlikte döner).
-#  4. Çizginin etrafına küçük bir "ölü bölge" (deadzone) eklendi --
-#     çizgi üzerinde duran/titreyen bir araç artık yanlışlıkla
-#     sayılmıyor.
+# Sayım kuralları:
+#  1. Çizgi sonsuz bir doğru değil, gerçek bir SEGMENT olarak ele alınır;
+#     segmentin dışındaki hayali kesişimler sayılmaz.
+#  2. Aracın sınıfı, geçiş anına kadar GÖRÜLEN TÜM karelerin çoğunluğuna
+#     göre belirlenir (self._cls_votes). Ekrandaki 15 karelik kayan pencere
+#     geçiş anında henüz kararsız olabileceği için sayımda kullanılmaz.
+#  3. update(), detector'ın HAM (burn-in filtresinden geçmemiş)
+#     tespitleriyle de çağrılabilir; böylece hızlı geçen araçlar kaçırılmaz
+#     (bkz. detector.py: detect_with_data hem "stable" hem ham tespitleri
+#     birlikte döner).
+#  4. Çizginin etrafında küçük bir "ölü bölge" (deadzone) vardır; çizgi
+#     üzerinde duran/titreyen bir araç yanlışlıkla sayılmaz.
 # =====================================================================
 
 from collections import defaultdict, Counter

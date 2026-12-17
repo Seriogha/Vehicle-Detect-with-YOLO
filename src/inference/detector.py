@@ -7,18 +7,13 @@
 # geçmişini tutup en sık görülen sınıfı gösteriyoruz -- bu da ekrandaki
 # etiketleri stabilize ediyor.
 #
-# GÜNCELLEME (kutu boyutu): Eskiden kutu koordinatlarına MEDYAN filtresi
-# uygulanıyordu ("son 5 karenin ortancasını al"). Bu, tek karelik ani
-# büyüme sıçramalarını bastırıyordu ama YENİ bir sorun yarattı: araç
-# gerçekten hareket ederken (öteleniyorken), "son 5 karenin ortancası"
-# her zaman gerçek konumun biraz GERİSİNDE kalıyor -- kutu araca göre
-# hafif geriden takip ediyormuş gibi görünüyordu.
-#
-# Doğru çözüm iki şeyi ayırmak:
-#   - KONUM (kutunun merkezi) HİÇ yumuşatılmıyor artık, ham veriden direkt
-#     alınıyor -- bu yüzden artık asla gecikme olmaz.
+# Kutu yumuşatma: Medyan filtresi gibi pencere tabanlı yöntemler, araç
+# hareket ederken kutunun gerçek konumun biraz GERİSİNDE kalmasına
+# (gecikmeye) yol açar. Bu yüzden konum ve boyut ayrı ele alınır:
+#   - KONUM (kutunun merkezi) yumuşatılmaz, ham veriden doğrudan alınır --
+#     böylece gecikme olmaz.
 #   - BOYUT (genişlik/yükseklik) "aykırı değer korumalı" üstel yumuşatma
-#     ile hesaplanıyor: bir karedeki boyut değişimi normal aralıktaysa
+#     ile hesaplanır: bir karedeki boyut değişimi normal aralıktaysa
 #     (örn. araç kademeli yaklaşıyorsa) hızlıca kabul edilir; aniden çok
 #     büyük bir sıçrama varsa (tek karelik glitch) çok az güvenilir, birkaç
 #     kare üst üste aynı şeyi söylemedikçe kalıcı olmaz.
@@ -61,10 +56,9 @@ class VehicleDetector:
         self.class_history = {}
         self.box_size_history = {}  # track_id -> [smoothed_width, smoothed_height]
 
-        # GÜNCELLEME: CUDA'yı artık örtük (Ultralytics'in "otomatik seçsin"
-        # varsayılanına güvenerek) değil, AÇIKÇA tespit edip kullanıyoruz.
-        # Terminalde hangi cihazın kullanıldığı net yazıyor -- "kasıyor"
-        # diye şüphelendiğinde bir daha tahmin etmene gerek kalmasın.
+        # Cihaz (CUDA/CPU) Ultralytics'in otomatik seçimine bırakılmaz,
+        # AÇIKÇA tespit edilir ve terminale yazdırılır; böylece performans
+        # sorunlarında hangi donanımın kullanıldığı net görülür.
         self.device = 0 if torch.cuda.is_available() else "cpu"
         if self.device == 0:
             print(f" -> [Detector] CUDA bulundu: {torch.cuda.get_device_name(0)} kullanılacak.")
@@ -77,7 +71,7 @@ class VehicleDetector:
         self.model = YOLO(str(self.model_path))
         self.class_names = self.model.names
 
-        # 1. ÇÖZÜM: Her sınıf için kalıcı ve birbirinden farklı renkler üret
+        # Her sınıf için kalıcı ve birbirinden farklı renkler üret
         np.random.seed(42)  # Renklerin her çalıştırmada aynı kalmasını sağlar
         self.colors = np.random.randint(0, 255, size=(len(self.class_names), 3), dtype="uint8")
 
@@ -88,7 +82,7 @@ class VehicleDetector:
         # NOT: model_path verilmezse, 'runs' altındaki tüm best.pt dosyaları
         # arasından en son değiştirilen (mtime'a göre en güncel) dosya seçilir.
         # Birden fazla checkpoint olduğunda bu riskli olabilir -- production/demo
-        # kullanımında model_path'i açıkça vermen daha güvenli.
+        # kullanımında model_path'in açıkça verilmesi daha güvenlidir.
         found = list(Path("runs").rglob("best.pt"))
         if found:
             return max(found, key=lambda p: p.stat().st_mtime)
@@ -98,7 +92,7 @@ class VehicleDetector:
     def _smoothed_box(self, track_id, raw_box):
         """KONUM hiç yumuşatılmaz (ham merkez direkt kullanılır, gecikme sıfır).
         BOYUT (genişlik/yükseklik) aykırı-değer-korumalı üstel yumuşatma ile
-        hesaplanır -- bkz. dosya başındaki GÜNCELLEME notu."""
+        hesaplanır -- bkz. dosya başındaki açıklama."""
         x1, y1, x2, y2 = raw_box
         cx = (x1 + x2) / 2.0
         cy = (y1 + y2) / 2.0
@@ -221,7 +215,7 @@ class VehicleDetector:
         sadece o sınıflar dahil edilir.
 
         draw=False verilirse ÇİZİM YAPILMAZ, ham kare aynen döner. Bu, bir
-        karenin ekrana basılmayacağını VE kaydedilmeyeceğini bildiğin
+        karenin ekrana basılmayacağını VE kaydedilmeyeceğinin bilindiği
         durumlarda (örn. "hızlı işle" modunda atlanan kareler) gereksiz
         CPU harcamasını önlemek için var -- kutu çizme + yarı saydam
         etiket zemini, tek başına ucuz bir işlem değil.

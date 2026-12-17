@@ -4,7 +4,7 @@
 # Amaç: Her araç sınıfı için "kaç tanesi çizgiyi geçti" sayısını modern,
 # kart görünümünde gösteren widget'lar (QFluentWidgets CardWidget tabanlı).
 #
-# GÜNCELLEME: Her kartın sol kenarındaki renk şeridi, detector.py'nin
+# Her kartın sol kenarındaki renk şeridi, detector.py'nin
 # video üzerinde çizdiği kutu rengiyle AYNI deterministik paletten
 # atanıyor (bkz. _class_colors) -- kullanıcı "araba" kartındaki rengi
 # videodaki araba kutusunun rengiyle bir bakışta eşleştirebilsin diye.
