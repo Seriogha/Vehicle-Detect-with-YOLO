@@ -1016,11 +1016,20 @@ class MainWindow(QMainWindow):
 
         return row
 
+    def _event_frame(self, event):
+        """Bir arama sonucunun en iyi karesini (BGR) döner. Arama sırasında
+        saklanan kare tercih edilir (bkz. range_search.py:
+        _attach_best_frames); yoksa dosyadan yeniden okunur."""
+        frame = event.get("best_frame")
+        if frame is not None:
+            return frame.copy()
+        return read_frame_at(self.video_path, event["best_frame_idx"])
+
     def _crop_thumbnail(self, event):
         """Sonuç satırındaki küçük resim için en iyi karedeki kutuyu, biraz
         pay bırakarak kırpar -- tam kareyi değil, sadece aracın kendisini
         gösteren bir 'fotoğraf' hissi versin diye."""
-        frame = read_frame_at(self.video_path, event["best_frame_idx"])
+        frame = self._event_frame(event)
         if frame is None:
             return None
         x1, y1, x2, y2 = event["best_box"]
@@ -1089,7 +1098,7 @@ class MainWindow(QMainWindow):
         """Bulunan bir aracın en iyi karesini, aynı görsel stille (renk/
         etiket) kutusu çizili olarak canvas'ta gösterir -- video ile
         aynı çizim kodunu (detector._draw) kullanır, tekrar yazılmaz."""
-        frame = read_frame_at(self.video_path, event["best_frame_idx"])
+        frame = self._event_frame(event)
         if frame is None:
             self._notify("error", "Kare okunamadı", "Video dosyasından bu kare okunamadı.")
             return

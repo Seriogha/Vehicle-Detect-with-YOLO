@@ -88,9 +88,9 @@ class RangeSearchWorker(QObject):
 
         # track_id -> aralık boyunca görülen her karenin HAFİF kaydı.
         # Tüm kareleri belleğe almıyoruz (uzun aralıklarda çok yer
-        # tutar) -- sadece sınıf/güven/kutu bilgisi. Bir sonuca
-        # "Göster" ile tıklanınca o TEK kare read_frame_at() ile
-        # yeniden okunuyor.
+        # tutar) -- sadece sınıf/güven/kutu bilgisi. Sonuçların en iyi
+        # kareleri tarama bittikten sonra _attach_best_frames() ile
+        # ayrıca okunur.
         records = defaultdict(list)
         total = max(self.end_frame - self.start_frame, 1)
         frame_idx = self.start_frame
@@ -121,7 +121,43 @@ class RangeSearchWorker(QObject):
             self.finished.emit([])
             return
 
-        self.finished.emit(self._build_events(records, fps))
+        events = self._build_events(records, fps)
+        self._attach_best_frames(events)
+        self.finished.emit(events)
+
+    def _attach_best_frames(self, events):
+        """Her sonucun en iyi karesini event["best_frame"] olarak ekler.
+
+        Kareler, taramadaki ile AYNI yöntemle okunur: start_frame'e bir kez
+        atlanır, sonra sırayla ilerlenir. Bazı video dosyalarında (özellikle
+        kamera kayıtlarında) CAP_PROP_POS_FRAMES ile doğrudan bir kareye
+        atlamak birkaç kare kayık sonuç verebiliyor; bu durumda
+        read_frame_at(best_frame_idx) farklı bir kare döndürür ve kutu
+        aracın üzerine denk gelmez. Sırayla okumak, kutunun tespit edildiği
+        kareyle birebir aynı kareyi garanti eder. Bu geçişte model
+        çalışmadığı için (sadece kod çözme) ek süre kısadır."""
+        needed = {e["best_frame_idx"] for e in events}
+        if not needed:
+            return
+
+        frames = {}
+        cap = cv2.VideoCapture(str(self.video_path))
+        cap.set(cv2.CAP_PROP_POS_FRAMES, self.start_frame)
+        frame_idx = self.start_frame
+        last_needed = max(needed)
+        while self._running and frame_idx <= last_needed:
+            if frame_idx in needed:
+                success, frame = cap.read()
+                if not success:
+                    break
+                frames[frame_idx] = frame
+            elif not cap.grab():
+                break
+            frame_idx += 1
+        cap.release()
+
+        for e in events:
+            e["best_frame"] = frames.get(e["best_frame_idx"])
 
     def _score_class(self, recs):
         """Bir takibin HAM karelerindeki güvenle-ağırlıklı oylamayla nihai
